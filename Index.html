@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SMART Moderasi Beragama</title>
+<meta name="claude:search" content="Aplikasi belajar moderasi beragama bertema pink. Dilengkapi efek suara dan lagu latar. Berisi materi, kuis, simulasi studi kasus, penyusun target SMART, jurnal refleksi, dan lencana kemajuan.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf7f9;--card:#fff;--ink:#4f2f3b;--soft:#86616f;--pink:#f4bfd0;--blush:#fbe6ed;--on:#4f2f3b;--line:#f3d9e2;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#24191d;--card:#31232a;--ink:#f8e6ec;--soft:#d3adba;--pink:#e8adc0;--blush:#4a333d;--on:#3b1e29;--line:#4a333d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#24191d;--card:#31232a;--ink:#f8e6ec;--soft:#d3adba;--pink:#e8adc0;--blush:#4a333d;--on:#3b1e29;--line:#4a333d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,sans-serif}
+main{max-width:560px;margin:auto;padding:64px 16px 110px}
+#musik{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;min-height:44px;z-index:2;border:1px solid var(--line)}
+h1,h2{font-family:Fraunces,serif;line-height:1.2;margin:8px 0 12px}
+.hero{background:var(--pink);color:var(--on);border-radius:20px;padding:24px 20px;text-align:center}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.grid button{background:var(--card);border:1px solid var(--line);padding:18px 12px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+summary{font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:700 15px Nunito,sans-serif;border:0;border-radius:14px;padding:11px 14px;background:var(--blush);color:var(--ink);cursor:pointer}
+button.main{background:var(--pink);color:var(--on)}
+button.opt{display:block;width:100%;text-align:left;margin:8px 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--blush);border-radius:12px;padding:10px;margin:4px 0 10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;background:var(--card);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{min-height:44px;flex:1;max-width:100px;padding:8px 2px;font-size:13px;background:none}
+nav button[aria-current=page]{background:var(--blush)}
+progress{width:100%;height:14px;accent-color:var(--pink)}
+.muted{color:var(--soft)}
+.kejutan{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden;z-index:9}
+.kejutan i{position:absolute;left:50%;top:50%;width:9px;height:14px;border-radius:2px}
+.pujian{background:var(--pink);color:var(--on);font:700 28px Fraunces,serif;padding:16px 24px;border-radius:20px;position:relative;z-index:1}
+</style></head><body>
+<button id="musik" data-act="musik"></button><main id="app"></main><nav id="nav"></nav>
+<script>
+const app=document.getElementById('app'),KEY='smartmb';
+let S={read:[],best:0,cases:[],goals:[],notes:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=[
+['Apa itu moderasi beragama?','Cara pandang, sikap, dan praktik beragama yang mengambil jalan tengah, adil, dan tidak ekstrem. Yang dimoderasi adalah cara kita beragama, bukan ajaran agamanya.'],
+['Komitmen kebangsaan','Menerima Pancasila, UUD 1945, dan NKRI. Contoh: mengikuti upacara dan menaati aturan bersama.'],
+['Toleransi','Menghormati hak orang lain untuk berkeyakinan dan beribadah. Contoh: menjaga ketenangan saat teman beribadah.'],
+['Anti-kekerasan','Menolak kekerasan fisik maupun kata-kata dalam memperjuangkan keyakinan. Contoh: berdialog, bukan menghina.'],
+['Akomodatif terhadap budaya lokal','Menghargai tradisi setempat selama tidak bertentangan dengan pokok ajaran agama.'],
+['Nilai jalan tengah','Tawassuth (tengah), tawazun (seimbang), i’tidal (adil), tasamuh (toleran), musawah (setara), syura (musyawarah).']];
+const Q=[
+['Yang dimoderasi dalam moderasi beragama adalah…',['Ajaran agama','Cara beragama','Jumlah agama'],1],
+['Menerima Pancasila dan NKRI termasuk indikator…',['Komitmen kebangsaan','Anti-kekerasan','Budaya lokal'],0],
+['Tasamuh berarti…',['Musyawarah','Toleran','Adil'],1],
+['Temanmu sedang beribadah. Sikap yang tepat adalah…',['Mengajaknya bercanda','Merekam untuk konten','Menjaga ketenangan'],2],
+['Melihat hoaks bernada kebencian, sebaiknya…',['Cek fakta dan tidak menyebarkan','Langsung bagikan','Balas dengan hinaan'],0]];
+const C=[
+['Di grup kelas beredar pesan yang menjelekkan agama lain.',['Ikut menertawakan','Menegur dengan sopan dan mengajak cek kebenarannya','Membalas menjelekkan'],1,'Teguran yang santun menghentikan kebencian tanpa memicu konflik baru.'],
+['Jadwal kerja kelompok bentrok dengan waktu ibadah seorang anggota.',['Tetap lanjut tanpa dia','Sepakati jadwal baru bersama','Memintanya menunda ibadah'],1,'Musyawarah menjaga hak beribadah dan tugas tetap selesai.'],
+['Warga mengadakan tradisi syukuran desa yang berbeda dari kebiasaanmu.',['Membubarkannya','Mengejek di media sosial','Menghormati dan memahami maknanya'],2,'Menghargai budaya lokal tidak berarti harus melepas keyakinan sendiri.']];
+const page={
+home(){const n=S.read.length+S.cases.length+(S.best?1:0),t=M.length+C.length+1,
+b=[['Pembaca tekun',S.read.length==M.length],['Juara kuis',S.best==Q.length],['Penengah bijak',S.cases.length==C.length],['Perencana',S.goals.length],['Reflektif',S.notes.length]];
+return `<div class="hero"><h1>SMART Moderasi Beragama</h1><p>Berbeda keyakinan, tetap bersaudara.</p></div>
+<div class="card"><b>Kemajuan belajar ${Math.round(n/t*100)}%</b><progress value="${n}" max="${t}"></progress></div>
+<div class="grid">${[['materi','Materi'],['kuis','Kuis'],['kasus','Studi kasus'],['target','Target SMART'],['jurnal','Jurnal'],['damai','Ajakan damai']].map(x=>`<button data-go="${x[0]}">${x[1]}</button>`).join('')}</div>
+<h2>Lencana</h2><div class="card">${b.map(x=>`<div class="row"><span>${x[0]}</span><span class="muted">${x[1]?'Diraih':'Belum'}</span></div>`).join('')}</div>`},
+materi(){return '<h2>Materi</h2><p class="muted">Ketuk judul untuk membaca.</p>'+M.map((m,i)=>`<details data-i="${i}"><summary>${m[0]}${S.read.includes(i)?' <small class="muted">(dibaca)</small>':''}</summary><p>${m[1]}</p></details>`).join('')},
+kuis(){if(qi>=Q.length)return `<h2>Skormu ${score} dari ${Q.length}</h2><p>Skor terbaik: ${S.best}</p><p><b>⭐ ${bintang} dari ${Q.length} bintang</b></p><button class="main" data-act="retry">Ulangi kuis</button>`;
+const q=Q[qi];return `<h2>Kuis ${qi+1}/${Q.length}</h2><p><b>⭐ ${bintang}</b></p><div class="card"><b>${q[0]}</b>${q[1].map((o,i)=>`<button class="opt" data-ans="${i}">${o}</button>`).join('')}<p id="fb" aria-live="polite">${hasil}</p>${hasil?`<p>${PENJELASAN[qi]}</p><button class="main" data-act="lanjut">${qi==Q.length-1?'Lihat skor':'Soal berikutnya'}</button>`:''}</div>`},
+kasus(){return '<h2>Studi kasus</h2><p class="muted">Apa yang akan kamu lakukan?</p>'+C.map((c,i)=>`<div class="card"><b>${c[0]}</b>${c[1].map((o,j)=>`<button class="opt" data-case="${i}" data-j="${j}">${o}</button>`).join('')}<p aria-live="polite">${S.cases.includes(i)?''+c[3]:''}</p></div>`).join('')},
+target(){return `<h2>Susun target SMART</h2><div class="card">${['Specific: apa yang mau dilakukan?','Measurable: ukurannya?','Achievable: bagaimana caranya?','Relevant: mengapa penting?','Time-bound: kapan selesai?'].map((l,i)=>`<label>${l}<input id="g${i}"></label>`).join('')}<button class="main" data-act="goal">Simpan target</button><p id="msg" aria-live="polite"></p></div>`+S.goals.map((g,i)=>`<div class="card">${['S','M','A','R','T'].map((k,j)=>`<div><b>${k}</b> ${esc(g[j])}</div>`).join('')}<button data-del="goals" data-i="${i}">Hapus</button></div>`).join('')},
+jurnal(){return `<h2>Jurnal refleksi</h2><div class="card"><label>Hari ini, sikap moderat apa yang kamu lakukan?<textarea id="note" rows="4"></textarea></label><button class="main" data-act="note">Simpan catatan</button><p id="msg" aria-live="polite"></p></div>`+S.notes.map((x,i)=>`<div class="card"><small class="muted">${esc(x.d)}</small><p>${esc(x.t)}</p><button data-del="notes" data-i="${i}">Hapus</button></div>`).join('')},
+damai(){return `<h2>Ajakan damai</h2><div class="hero"><h2 id="quote">${W[wi]}</h2></div><button class="main" data-act="quote">Tampilkan ajakan lain</button>`}};
+const W=['Dengarkan dulu, baru menilai.','Saring sebelum membagikan.','Teguh pada keyakinan, santun pada sesama.','Perbedaan bukan alasan untuk bermusuhan.','Ajak bicara, jangan ajak bertengkar.'];
+let cur='home',qi=0,score=0,wi=0,lock=false;
+let bintang=0;
+const PENJELASAN=[
+'Ajaran agama tetap utuh. Yang dibuat seimbang adalah cara kita memahami dan menjalankannya.',
+'Komitmen kebangsaan berarti menerima Pancasila, UUD 1945, dan NKRI.',
+'Tasamuh artinya toleran. Musyawarah disebut syura, dan adil disebut i’tidal.',
+'Menjaga ketenangan menghormati hak teman untuk beribadah dengan khusyuk.',
+'Mengecek fakta menghentikan hoaks, sedangkan membalas dengan hinaan memperbesar konflik.'];
+let hasil='';
+let ac;
+function bunyi(jenis){try{
+ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+if(ac.state!='running')ac.resume();
+const nada={klik:[[660,0,.07,'sine']],benar:[[523,0,.12,'triangle'],[659,.1,.12,'triangle'],[784,.2,.12,'triangle'],[1047,.3,.6,'triangle'],[784,.3,.6,'triangle'],[1319,.45,.5,'sine'],[1568,.55,.6,'sine']],salah:[[220,0,.18,'square'],[165,.18,.3,'square']]}[jenis];
+nada.forEach(([f,mulai,lama,bentuk])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+mulai;
+o.type=bentuk;o.frequency.value=f;
+g.gain.setValueAtTime(bentuk=='square'?.08:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+lama);
+o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+lama)})
+}catch(e){}
+if(jenis=='benar')kejutan()}
+function kejutan(){
+document.querySelectorAll('.kejutan').forEach(x=>x.remove());
+const k=document.createElement('div');k.className='kejutan';k.setAttribute('aria-hidden','true');
+const pujian=['Hebat!','Keren!','Mantap!','Luar biasa!'];
+k.innerHTML='<div class="pujian">🎉 '+pujian[Math.floor(Math.random()*pujian.length)]+' 🎉</div>';
+document.body.appendChild(k);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+const warna=['#ff6f9c','#ffd166','#6ecfbf','#8ab6ff','#c59bff'];
+for(let i=0;i<70;i++){const c=document.createElement('i');c.style.background=warna[i%5];k.appendChild(c);
+const sudut=Math.random()*Math.PI*2,jauh=80+Math.random()*220,x=Math.cos(sudut)*jauh,y=Math.sin(sudut)*jauh;
+c.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${x}px,${y}px) rotate(360deg)`,opacity:1,offset:.5},{transform:`translate(${x*1.1}px,${y+260}px) rotate(720deg)`,opacity:0}],{duration:1300,easing:'ease-out',fill:'forwards'})}
+k.firstChild.animate([{transform:'scale(.3)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400})}
+setTimeout(()=>k.remove(),1350)}
+// Lagu latar: melodi ceria yang diputar berulang
+const LAGU=[523,0,659,784,880,784,659,0,698,0,880,1047,988,880,784,0,659,784,1047,0,988,784,659,0,587,659,698,587,523,0,523,0],BAS=[131,175,165,98];
+let pemutar=null,ketuk=0,berikut=0;
+function not_(f,t,lama,keras){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(keras,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+lama);
+o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+lama)}
+function jadwal(){while(berikut<ac.currentTime+.5){const i=ketuk%LAGU.length;
+if(LAGU[i])not_(LAGU[i],berikut,.3,.055);
+if(i%2==0)not_(BAS[Math.floor(i/8)]*(i%4?1.5:1),berikut,.25,.06);
+berikut+=.24;ketuk++}}
+function aturMusik(){try{
+if(S.musik!==false&&!document.hidden){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();
+if(!pemutar){berikut=ac.currentTime+.1;pemutar=setInterval(jadwal,100)}}
+else{clearInterval(pemutar);pemutar=null}
+}catch(e){}
+document.getElementById('musik').textContent=S.musik===false?'Nyalakan musik':'Matikan musik'}
+document.addEventListener('visibilitychange',()=>{if(ac)aturMusik()});
+function render(){app.innerHTML=page[cur]();document.getElementById('nav').innerHTML=[['home','Beranda'],['materi','Materi'],['kuis','Kuis'],['kasus','Kasus'],['target','Target']].map(x=>`<button data-go="${x[0]}" ${x[0]==cur?'aria-current="page"':''}>${x[1]}</button>`).join('')}
+app.addEventListener('toggle',e=>{const i=e.target.dataset.i;if(e.target.open&&!S.read.includes(+i)){S.read.push(+i);save()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b)return;const d=b.dataset;
+if(!d.ans&&!d.case)bunyi('klik');
+if(d.act=='musik'){S.musik=S.musik===false;save()}
+aturMusik();
+if(d.go){cur=d.go;render();scrollTo(0,0)}
+else if(d.ans&&!lock){const q=Q[qi],ok=+d.ans==q[2];if(ok){score++;bintang++}bunyi(ok?'benar':'salah');
+lock=true;hasil=ok?'Benar! ⭐':'Belum tepat. Jawabannya: '+q[1][q[2]];render()}
+else if(d.act=='lanjut'){qi++;hasil='';lock=false;if(qi==Q.length){S.best=Math.max(S.best,score);save()}render()}
+else if(d.case){const c=C[d.case],p=b.parentNode.querySelector('p');bunyi(+d.j==c[2]?'benar':'salah');if(+d.j==c[2]){p.textContent=''+c[3];if(!S.cases.includes(+d.case)){S.cases.push(+d.case);save()}}else p.textContent='Coba pikirkan lagi: pilihan ini bisa memperkeruh suasana.'}
+else if(d.act=='retry'){qi=score=bintang=0;hasil='';lock=false;render()}
+else if(d.act=='goal'){const g=[0,1,2,3,4].map(i=>document.getElementById('g'+i).value.trim());if(g.some(x=>!x)){document.getElementById('msg').textContent='Isi kelima kolom dulu.';return}S.goals.unshift(g);save();render()}
+else if(d.act=='note'){const t=document.getElementById('note').value.trim();if(!t){document.getElementById('msg').textContent='Tulis catatanmu dulu.';return}S.notes.unshift({t,d:new Date().toLocaleDateString('id-ID')});save();render()}
+else if(d.act=='quote'){wi=(wi+1)%W.length;document.getElementById('quote').textContent=W[wi]}
+else if(d.del){S[d.del].splice(+d.i,1);save();render()}});
+render();
+document.getElementById('musik').textContent=S.musik===false?'Nyalakan musik':'Matikan musik';
+</script></body></html>
